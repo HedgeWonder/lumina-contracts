@@ -3102,7 +3102,23 @@ impl LuminaRegistry {
             i += 1;
         }
 
-        let has_more = i < all.len();
+        let mut has_more = false;
+        let mut j = i;
+        while j < all.len() {
+            if let Some(contract_id) = all.get(j) {
+                if let Some(entry) = env
+                    .storage()
+                    .persistent()
+                    .get::<DataKey, ContractEntry>(&DataKey::Contract(contract_id))
+                {
+                    if entry.active {
+                        has_more = true;
+                        break;
+                    }
+                }
+            }
+            j += 1;
+        }
 
         ContractPage { entries, has_more }
     }
